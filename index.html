@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Command Centre — Life 2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div>
+        <div class="logo-text">Job Command Centre</div>
+        <div class="logo-sub">Life 2.0 — Find. Score. Track. Land.</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">
+        <div class="stat-val accent" id="stat-saved">0</div>
+        <div class="stat-label">Saved</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val accent3" id="stat-applied">0</div>
+        <div class="stat-label">Applied</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val warning" id="stat-interview">0</div>
+        <div class="stat-label">Interviews</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val success" id="stat-offer">0</div>
+        <div class="stat-label">Offers</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- API KEY BANNER -->
+  <div id="api-key-banner" class="api-banner">
+    <div class="api-banner-inner">
+      <span>🔑</span>
+      <span class="muted" style="font-size:12px;">Anthropic API key required for scoring & outreach generation</span>
+      <input type="password" id="api-key-input" class="api-key-input" placeholder="sk-ant-..." />
+      <button class="btn btn-primary btn-sm" id="btn-save-key">Save Key</button>
+      <button class="btn btn-secondary btn-sm" id="btn-clear-key" style="display:none;">Clear</button>
+    </div>
+    <div class="api-key-status" id="api-key-status"></div>
+  </div>
+
+  <main class="main">
+
+    <!-- TABS -->
+    <div class="top-tabs">
+      <button class="top-tab active" data-view="search">🔎 Search</button>
+      <button class="top-tab" data-view="add">➕ Add Job</button>
+      <button class="top-tab" data-view="pipeline">📋 Pipeline</button>
+      <button class="top-tab" data-view="outreach">✉️ Outreach</button>
+    </div>
+
+    <!-- VIEW: SEARCH -->
+    <div class="view active" id="view-search">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Search Aggregator</div>
+          <span class="muted" style="font-size:11px;">Opens real job board results in new tabs</span>
+        </div>
+        <div class="card-body">
+          <div class="search-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Job Title / Keywords</label>
+                <input type="text" id="search-query" class="form-input" placeholder="Business Analyst, Data Analyst..." value="Business Analyst" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" id="search-location" class="form-input" placeholder="Bengaluru, Remote..." value="Bengaluru" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Experience</label>
+                <select id="search-exp" class="form-select">
+                  <option value="0-2">0–2 years</option>
+                  <option value="2-5">2–5 years</option>
+                  <option value="fresher">Fresher</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group full">
+                <label class="form-label">Platforms</label>
+                <div class="platform-grid">
+                  <label class="platform-check"><input type="checkbox" value="linkedin" checked /> LinkedIn</label>
+                  <label class="platform-check"><input type="checkbox" value="naukri" checked /> Naukri</label>
+                  <label class="platform-check"><input type="checkbox" value="instahyre" checked /> Instahyre</label>
+                  <label class="platform-check"><input type="checkbox" value="indeed" /> Indeed</label>
+                  <label class="platform-check"><input type="checkbox" value="wellfound" /> Wellfound</label>
+                  <label class="platform-check"><input type="checkbox" value="google" checked /> Google Jobs</label>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-search">🔎 Search All Selected Platforms</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-label">Quick Filters — Ghost Job Defense</div>
+          <div class="quick-filters">
+            <div class="filter-tip">✅ Always filter by <strong>Past 7 days</strong> on every platform</div>
+            <div class="filter-tip">✅ On LinkedIn — turn <strong>Easy Apply OFF</strong> to reduce competition</div>
+            <div class="filter-tip">✅ Skip any job posted <strong>30+ days ago</strong> — ghost risk high</div>
+            <div class="filter-tip">✅ Prioritise roles with a <strong>named hiring manager</strong> visible on LinkedIn</div>
+            <div class="filter-tip">✅ On Naukri — filter <strong>Freshness: 1–7 days</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: ADD JOB -->
+    <div class="view" id="view-add">
+      <div class="grid-2">
+
+        <!-- Add Job Form -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Add a Job</div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">Job Title *</label>
+              <input type="text" id="job-title" class="form-input" placeholder="Business Analyst" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company *</label>
+              <input type="text" id="job-company" class="form-input" placeholder="Swiggy" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Platform</label>
+              <select id="job-platform" class="form-select">
+                <option>LinkedIn</option>
+                <option>Naukri</option>
+                <option>Instahyre</option>
+                <option>Indeed</option>
+                <option>Wellfound</option>
+                <option>Company Website</option>
+                <option>Referral</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Job URL</label>
+              <input type="text" id="job-url" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date Posted</label>
+              <input type="date" id="job-date" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Salary Range (if listed)</label>
+              <input type="text" id="job-salary" class="form-input" placeholder="₹8–12 LPA" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Job Description (paste key parts)</label>
+              <textarea id="job-description" class="form-textarea" placeholder="Paste the JD or key requirements here — used for scoring and outreach generation..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <input type="text" id="job-notes" class="form-input" placeholder="e.g. Referred by someone, startup, good glassdoor reviews..." />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-add-job">➕ Add & Score Job</button>
+            </div>
+            <div class="loading" id="loading-score">
+              <div class="spinner"></div>
+              <span>Scoring job against your profile...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score Result -->
+        <div class="card" id="score-card" style="display:none;">
+          <div class="card-header">
+            <div class="card-title">Job Score</div>
+          </div>
+          <div class="card-body" id="score-output"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VIEW: PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="pipeline-controls">
+        <input type="text" id="pipeline-search" class="form-input" placeholder="Search jobs in pipeline..." style="max-width:300px;" />
+        <select id="pipeline-filter" class="form-select" style="max-width:160px;">
+          <option value="all">All Stages</option>
+          <option value="saved">Saved</option>
+          <option value="applied">Applied</option>
+          <option value="followed-up">Followed Up</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button class="btn btn-danger btn-sm" id="btn-clear-rejected">Clear Rejected</button>
+      </div>
+
+      <div class="kanban" id="kanban-board">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- VIEW: OUTREACH -->
+    <div class="view" id="view-outreach">
+      <div class="grid-2">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Generate Outreach Message</div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">Select Job from Pipeline</label>
+              <select id="outreach-job-select" class="form-select">
+                <option value="">— Select a job —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Recipient</label>
+              <input type="text" id="outreach-recipient" class="form-input" placeholder="Hiring Manager / Data Analyst at Company" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message Type</label>
+              <select id="outreach-type" class="form-select">
+                <option value="connection">LinkedIn Connection Request (short)</option>
+                <option value="recruiter">Recruiter InMail</option>
+                <option value="referral">Referral Ask</option>
+                <option value="followup">Follow-up After Applying</option>
+                <option value="cold">Cold Outreach to Analyst</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anything specific to mention?</label>
+              <input type="text" id="outreach-extra" class="form-input" placeholder="e.g. I know someone who works there, I built a similar project..." />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-generate-outreach">✉️ Generate Message</button>
+            </div>
+            <div class="loading" id="loading-outreach">
+              <div class="spinner"></div>
+              <span>Writing your outreach message...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="outreach-result-card" style="display:none;">
+          <div class="card-header">
+            <div class="card-title">Generated Message</div>
+            <button class="btn btn-secondary btn-sm" id="btn-copy-outreach">📋 Copy</button>
+          </div>
+          <div class="card-body">
+            <div id="outreach-output"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- EXPORT ROW -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Save Progress</div>
+        <span class="muted" style="font-size:11px;">Auto-saves to browser · Export as backup</span>
+      </div>
+      <div class="card-body">
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-export">📤 Export JSON</button>
+          <button class="btn btn-secondary" id="btn-import-trigger">📥 Import JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;" />
+          <button class="btn btn-danger btn-sm" id="btn-reset-all">🗑️ Reset All</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/scorer.js"></script>
+  <script src="js/outreach.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
